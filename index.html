@@ -1,6 +1,71 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
- <meta charset= "UTF-8">
- <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minha galáxia</title>
+  <style>
+    body { margin: 0; overflow: hidden; background: #05060f; }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+  <canvas id="ceu"></canvas>
+  <script>
+    const canvas = document.getElementById('ceu');
+    const ctx = canvas.getContext('2d');
+
+    // mexa aqui pra mudar a galáxia
+    const ESTRELAS = 4000;
+    const BRACOS = 4;
+    const CURVA = 4;           // quanto os braços enrolam
+    const VELOCIDADE = 0.0015; // velocidade do giro
+    const COR_CENTRO = 40;     // matiz (40 = amarelo)
+    const COR_BORDA = 240;     // matiz (240 = azul)
+
+    function ajustar() {
+      canvas.width = innerWidth;
+      canvas.height = innerHeight;
+    }
+    addEventListener('resize', ajustar);
+    ajustar();
+
+    const estrelas = Array.from({ length: ESTRELAS }, (_, i) => {
+      const dist = Math.pow(Math.random(), 1.6); // mais estrelas no centro
+      const braco = (i % BRACOS) * (Math.PI * 2 / BRACOS);
+      const espalho = (Math.random() - 0.5) * 0.7;
+      return {
+        dist,
+        angulo: braco + dist * CURVA + espalho,
+        tamanho: Math.random() * 1.8 + 0.4,
+        cor: COR_CENTRO + (COR_BORDA - COR_CENTRO) * dist
+      };
+    });
+
+    let giro = 0;
+
+    function desenhar() {
+      // fundo semitransparente deixa um rastro
+      ctx.fillStyle = 'rgba(5, 6, 15, 0.35)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const raio = Math.min(cx, cy) * 0.95;
+
+      for (const e of estrelas) {
+        const a = e.angulo + giro;
+        const x = cx + Math.cos(a) * e.dist * raio;
+        const y = cy + Math.sin(a) * e.dist * raio * 0.6; // inclinação
+        ctx.fillStyle = `hsl(${e.cor}, 90%, 75%)`;
+        ctx.fillRect(x, y, e.tamanho, e.tamanho);
+      }
+
+      giro += VELOCIDADE;
+      requestAnimationFrame(desenhar);
+    }
+    desenhar();
+  </script>
+</body>
+</html>
  
